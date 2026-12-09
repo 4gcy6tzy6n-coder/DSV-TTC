@@ -1,0 +1,23 @@
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv
+venv
+
+# Non-code artifacts (papers, figures, docs, results, features, caches)
+docs/
+features/
+figures/
+paper/
+results/
+*.npz
+*.pdf
+*.png
+*.jpg

@@ -1,0 +1,27 @@
+# Frozen final method configuration (selected on DEV datasets only).
+# Selection rule (pre-registered): highest mean accuracy over the four DEV
+# datasets (dtd, eurosat, oxfordiiitpet, flowers102); ties within 0.10 pp are
+# broken by the simpler rule (fewer hyper-parameters).
+
+method: rc-ttc            # reliability-calibrated TTC (two rounds + aggregation)
+R: 5                      # stream permutations (seeds 3407..3411)
+round1: vanilla           # unmodified TTC per permutation
+consensus:                # label-free, from round-1 verification evidence
+  evidence: margin_softmax_temperature_per_sample_std
+  combine: equal_weight_mean
+  label: argmax
+  reliability: vote_share   # fraction of permutations predicting the consensus label
+gate_mode: agree          # memory-init gate: keep assignments with vote_share >= agree_thr
+agree_thr: 0.6            # strict majority of R=5 permutations
+round2:
+  init: consensus_assignments_ranked_by_vote_share
+  streaming: vanilla      # unchanged TTC streaming loop
+agg_rule: borda           # rank-weighted verification-evidence aggregation over round-2 runs
+ablation_variants:        # reported but not selected
+  - share_x_conf (two-factor gate, quantile 0.5)
+  - share_x_conf quantile 0.25 / 0.75
+  - random_matched (equal-budget control)
+  - write_gate (streaming write gating; negative result)
+  - diverse_init (farthest-point init; negative result)
+  - cap8 (memory_size 8)
+  - vote / soft_equal / soft_rel aggregation rules

@@ -1,0 +1,38 @@
+# Frozen ICML 2027 method configuration for P06-TTC (selected strictly on DEV datasets only).
+# Dev datasets: dtd, eurosat, oxfordiiitpet, flowers102.
+# Held-out: 7 zeroshot datasets (ViT-B/16), 11 RN50 zeroshot datasets, 4 OOD ImageNet shifts,
+#           10 cross-dataset targets, 11 base-to-novel benchmarks, and 6 non-i.i.d. stream regimes.
+
+canonicalization:
+  method: lexsort_margin_feature_hash   # 100% invariant to any arrival stream order (0/N flips)
+  base_seed: 3407
+
+variants:
+  qmc_ttc_1x:
+    passes: 1
+    schedule: golden_ratio_class_stratified
+    description: Zero-overhead 100% order-invariant 1-pass schedule
+
+  c_rc_ttc_r3:
+    R: 3
+    passes: 6
+    round1: canonical_ttc
+    consensus: scale_free_margin_softmax_mean
+    gate_mode: strict_majority          # vote_share >= 0.6
+    agree_thr: 0.6
+    rank_score: vote_share
+    adaptive_anchor: false              # unanchored preserves Round-2 bagging across many-class sets; anchored reported in ablation
+    round2: canonical_ttc_governed_init
+    agg_rule: borda
+
+  c_rc_ttc_r5:                          # Primary frozen method
+    R: 5
+    passes: 10
+    round1: canonical_ttc
+    consensus: scale_free_margin_softmax_mean
+    gate_mode: strict_majority          # vote_share >= 0.6
+    agree_thr: 0.6
+    rank_score: vote_share
+    adaptive_anchor: false
+    round2: canonical_ttc_governed_init
+    agg_rule: borda
